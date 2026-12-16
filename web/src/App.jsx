@@ -2011,6 +2011,9 @@ function ClipForgeWorkspace() {
                 </div>
               ))}
               <p className="text-[10px] text-zinc-500 leading-relaxed">The first start installs Python packages and downloads the speech model (about 150 MB). Then open <span className="font-mono">http://127.0.0.1:8766</span>, or keep using this page.</p>
+              {location.hostname.endsWith('github.io') && (
+                <p className="text-[10px] text-amber-300/90 leading-relaxed">Engine already running? Your browser may be blocking this public page from reaching your computer. In Chrome or Edge, allow <span className="font-semibold">local network access</span> when asked (or via the site-settings icon in the address bar), then press Retry. Simplest: open <a href="http://127.0.0.1:8766" className="underline font-mono">http://127.0.0.1:8766</a>, the same interface served by the engine.</p>
+              )}
             </div>
             <div className="flex gap-2">
               <input value={engineDraft || engine.base} onChange={(e) => setEngineDraft(e.target.value)} className="flex-1 h-11 px-3 rounded-2xl bg-[#18181C] border border-white/[0.08] font-mono text-xs text-white outline-none select-text" />

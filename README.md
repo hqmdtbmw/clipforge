@@ -35,7 +35,7 @@ The first job downloads the Whisper model once (`base` ≈ 150 MB).
 
 ### Using the hosted interface
 
-<https://hqmdtbmw.github.io/clipforge/> is the same interface served from GitHub Pages. It looks for an engine at `http://127.0.0.1:8766` (change it on the Connect screen). If none answers it shows a Connect screen with the start command, plus an in-browser demo of the moment finder you can try on any pasted transcript.
+<https://hqmdtbmw.github.io/clipforge/> is the same interface served from GitHub Pages. It looks for an engine at `http://127.0.0.1:8766` (change it on the Connect screen). Recent Chrome and Edge versions ask before a public site may talk to `localhost` (*Local Network Access*); choose **Allow**, or simply use <http://127.0.0.1:8766>, which serves the same interface with no cross-site step. If none answers it shows a Connect screen with the start command, plus an in-browser demo of the moment finder you can try on any pasted transcript.
 
 **Why the public site can't clip by itself:** downloading, transcribing and rendering need a real server with CPU time per user (about real-time transcription and 1–3× clip length per render on a laptop CPU), large disk, and an IP that video sites don't block. GitHub Pages only serves static files. Hosting a shared engine would mean paying for compute per user, handling abuse and copyright requests, and fighting YouTube's bot checks on datacenter IPs. What it would take: a VPS or container host (Fly.io, Railway, a €5–20/month VM) running the Docker image behind HTTPS, with authentication, a job quota per user, and `CLIPFORGE_ALLOWED_ORIGINS` set to the Pages domain. Until then the engine runs on your machine, free.
 
