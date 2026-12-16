@@ -4,4 +4,6 @@ __pycache__/
 *.pyc
 *.mp4
 *.zip
+*.part
 .DS_Store
+
