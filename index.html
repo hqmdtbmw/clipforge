@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipForge by MDTBMW — long video in, captioned clips out</title>
+<style>
+:root{--ink:#111212;--yellow:#F5C518;--white:#fff;--grey:#f4f4f2;--line:#111212}
+*{box-sizing:border-box;border-radius:0!important}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--white)}
+header{border-bottom:3px solid var(--ink);padding:22px 20px 16px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+h1{margin:0;font-size:clamp(34px,6vw,58px);letter-spacing:-.02em;line-height:.95;text-transform:uppercase}
+h1 .y{background:var(--yellow);padding:0 10px}
+.tag{margin:10px 0 0;font-size:17px;max-width:640px}
+main{padding:26px 0 70px}
+.step{border:2px solid var(--ink);padding:20px;margin:0 0 22px;background:var(--white)}
+.step h2{margin:0 0 4px;font-size:15px;text-transform:uppercase;letter-spacing:.12em}
+.step h2 b{background:var(--ink);color:var(--white);padding:2px 9px;margin-right:8px}
+.hint{color:#444;font-size:14px;margin:6px 0 14px}
+input[type=url],input[type=text],input[type=password],input[type=number],select,textarea{
+  width:100%;padding:13px 14px;border:2px solid var(--ink);font:inherit;background:var(--white)}
+textarea{min-height:84px;resize:vertical}
+.big{font-size:18px;padding:16px}
+.drop{border:2px dashed var(--ink);padding:22px;text-align:center;cursor:pointer;background:var(--grey)}
+.drop.over{background:var(--yellow)}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:block;margin:0 0 6px}
+button{background:var(--ink);color:var(--white);border:2px solid var(--ink);padding:15px 26px;
+  font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+button.yellow{background:var(--yellow);color:var(--ink)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.ghost{background:var(--white);color:var(--ink)}
+.bar{height:14px;border:2px solid var(--ink);margin:14px 0 8px;background:var(--white)}
+.bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .4s}
+.msg{font-size:15px}
+.err{border-left:8px solid #c0392b;background:#fdf0ee;padding:12px 14px}
+.ok{border-left:8px solid var(--yellow);background:#fffbe8;padding:12px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{border:2px solid var(--ink);padding:14px}
+.card.sel{outline:4px solid var(--yellow);outline-offset:-4px}
+.score{font-size:40px;font-weight:900;line-height:1}
+.score small{font-size:13px;font-weight:700}
+.meta{font-size:13px;color:#444;margin:6px 0}
+.breakdown{font-size:12px;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:8px 0}
+.breakdown span{display:flex;justify-content:space-between;border-bottom:1px solid #ddd}
+.card textarea{min-height:96px;font-size:14px}
+.card input[type=text]{font-weight:700;margin-bottom:8px}
+.pick{display:flex;align-items:center;gap:8px;font-weight:800;text-transform:uppercase;font-size:13px;margin-top:10px;cursor:pointer}
+.pick input{width:20px;height:20px;accent-color:var(--ink)}
+video{width:100%;aspect-ratio:9/16;background:var(--ink);display:block}
+.dl{display:inline-block;margin-top:10px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);
+  padding:10px 16px;font-weight:800;text-decoration:none;text-transform:uppercase;font-size:13px}
+details{border:2px solid var(--ink);padding:14px 18px;margin:0 0 22px}
+summary{font-weight:800;text-transform:uppercase;cursor:pointer;letter-spacing:.05em}
+footer{border-top:3px solid var(--ink);padding:18px 20px;font-size:13px;color:#444}
+.hidden{display:none}
+.engine{display:flex;gap:10px}.engine input{flex:1}
+@media(max-width:560px){.engine{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Clip<span class="y">Forge</span></h1>
+  <p class="tag">One long video in. The interesting moments found, cut vertical,
+  captioned word by word, ready to download. Works with <b>no AI key at all</b> —
+  transcription and captions run locally. Connect Gemini or any API key only if
+  you want smarter moment ranking, in one small call.</p>
+</div></header>
+
+<main class="wrap">
+  <div id="engineBox" class="step hidden">
+    <h2><b>!</b> Connect your ClipForge engine</h2>
+    <p class="hint">This page is the interface. Downloading, transcribing and rendering
+    happen in the free local engine (one command: <code>./start.sh</code>), so your
+    videos and keys never leave your machine. Paste its address:</p>
+    <div class="engine">
+      <input type="url" id="engineUrl" placeholder="http://127.0.0.1:8766">
+      <button id="connectBtn" class="yellow">Connect</button>
+    </div>
+    <p class="hint" id="engineMsg"></p>
+    <hr style="border:1px solid #ccc;margin:18px 0">
+    <h2>Try the moment finder right here</h2>
+    <p class="hint">No engine yet? Paste any transcript and ClipForge scores the
+    strongest short moments in your browser — same heuristic the engine uses.</p>
+    <textarea id="demoText" placeholder="Paste a transcript here…"></textarea>
+    <p><button id="demoBtn" class="ghost">Find moments</button></p>
+    <div id="demoOut" class="cards"></div>
+  </div>
+
+  <section class="step" id="step1">
+    <h2><b>1</b> Your video</h2>
+    <p class="hint">Paste a YouTube / Twitch / direct video link, or upload a file.
+    Only clip material you own or have permission to use.</p>
+    <input class="big" type="url" id="url" placeholder="https://www.youtube.com/watch?v=…">
+    <p style="text-align:center;font-weight:800;margin:12px 0">— OR —</p>
+    <div class="drop" id="drop">Drop a video file here, or click to choose
+      <div class="meta" id="fileName"></div></div>
+    <input type="file" id="file" accept="video/*,audio/*" class="hidden">
+  </section>
+
+  <section class="step">
+    <h2><b>2</b> Clip settings</h2>
+    <div class="row">
+      <div><label>How many clips</label><input type="number" id="count" value="5" min="1" max="12"></div>
+      <div><label>Min seconds</label><input type="number" id="minSec" value="20" min="5" max="120"></div>
+      <div><label>Max seconds</label><input type="number" id="maxSec" value="60" min="10" max="180"></div>
+      <div><label>Caption style</label><select id="style">
+        <option value="bold">Bold karaoke (word highlight)</option>
+        <option value="clean">Clean lines</option>
+        <option value="minimal">Minimal</option></select></div>
+      <div><label>Vertical reframe</label><select id="reframe">
+        <option value="blur">Blur-pad (keep whole frame)</option>
+        <option value="crop">Center crop (fill screen)</option></select></div>
+    </div>
+  </section>
+
+  <details id="aiBox">
+    <summary>Optional: connect AI for smarter ranking (very few tokens)</summary>
+    <p class="hint">Without AI, ClipForge ranks moments with its local heuristic and
+    captions come from local Whisper — no key, no cost, nothing uploaded.
+    With a key, exactly <b>one</b> call re-ranks the top 12 candidate moments from
+    short transcript excerpts (a few hundred tokens). Your key stays in this
+    browser, is sent only for that call, and is never stored on the engine.</p>
+    <div class="row">
+      <div><label>Provider</label><select id="aiProvider">
+        <option value="gemini">Gemini</option><option value="openai">OpenAI</option>
+        <option value="openrouter">OpenRouter</option><option value="groq">Groq</option>
+        <option value="custom">Custom (OpenAI-compatible)</option></select></div>
+      <div><label>API key</label><input type="password" id="aiKey" placeholder="Paste key (optional)"></div>
+      <div><label>Model (blank = default)</label><input type="text" id="aiModel" placeholder="gemini-2.0-flash"></div>
+      <div><label>Base URL (custom only)</label><input type="url" id="aiBase" placeholder="https://…/v1"></div>
+    </div>
+  </details>
+
+  <p><button id="goBtn" class="yellow" style="width:100%;font-size:18px">Find my clips</button></p>
+  <div id="progressBox" class="step hidden">
+    <div class="bar"><i id="barFill"></i></div>
+    <p class="msg" id="progressMsg"></p>
+  </div>
+  <div id="alertBox"></div>
+
+  <section class="step hidden" id="candBox">
+    <h2><b>3</b> Pick moments — edit captions before rendering</h2>
+    <p class="hint" id="candHint"></p>
+    <div class="cards" id="candCards"></div>
+    <p style="margin-top:18px"><button id="renderBtn" class="yellow">Render selected clips</button></p>
+  </section>
+
+  <section class="step hidden" id="doneBox">
+    <h2><b>4</b> Your clips</h2>
+    <div class="cards" id="clipCards"></div>
+    <p style="margin-top:18px"><a class="dl" id="zipLink" href="#">Download all (ZIP + captions + schedule.csv)</a></p>
+    <p class="hint">The ZIP includes each clip, its .srt captions, a .txt caption,
+    and schedule.csv you can import into a scheduler such as Postiz.</p>
+  </section>
+</main>
+
+<footer><div class="wrap">ClipForge by MDTBMW · MIT licence · Captions are generated
+locally with Whisper and are editable before rendering — no tool can promise 100%
+caption accuracy, so check names and numbers. Only clip material you own or have
+permission to use.</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let engine = localStorage.getItem("clipforge_engine") || "";
+let jobId = null, pollTimer = null, pickedFile = null;
+
+function apiBase(){ return engine.replace(/\/$/,""); }
+async function api(path, opts){
+  const r = await fetch(apiBase() + path, opts);
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+async function checkEngine(){
+  try{
+    const h = await api("/api/health");
+    if(h.ok){ $("engineBox").classList.add("hidden"); return true; }
+  }catch(e){}
+  $("engineBox").classList.remove("hidden");
+  $("engineUrl").value = engine || "http://127.0.0.1:8766";
+  return false;
+}
+$("connectBtn").onclick = async () => {
+  engine = $("engineUrl").value.trim();
+  localStorage.setItem("clipforge_engine", engine);
+  $("engineMsg").textContent = await checkEngine()
+    ? "Connected." : "Still unreachable — is ./start.sh running?";
+};
+checkEngine();
+
+const drop = $("drop"), fileInput = $("file");
+drop.onclick = () => fileInput.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over");
+  setFile(e.dataTransfer.files[0]); };
+fileInput.onchange = () => setFile(fileInput.files[0]);
+function setFile(f){ if(!f) return; pickedFile = f;
+  $("fileName").textContent = f.name + " (" + (f.size/1048576).toFixed(1) + " MB)";
+  $("url").value = ""; }
+
+function options(){ return { count:+$("count").value, min_sec:+$("minSec").value,
+  max_sec:+$("maxSec").value }; }
+function aiPayload(){
+  const key = $("aiKey").value.trim();
+  if(!key) return null;
+  return { provider:$("aiProvider").value, api_key:key,
+           model:$("aiModel").value.trim(), base_url:$("aiBase").value.trim() };
+}
+function alertBox(html, cls){ $("alertBox").innerHTML =
+  html ? `<div class="${cls}">${html}</div>` : ""; }
+function progress(pct, msg){ $("progressBox").classList.remove("hidden");
+  $("barFill").style.width = pct + "%"; $("progressMsg").textContent = msg; }
+
+$("goBtn").onclick = async () => {
+  alertBox(""); $("candBox").classList.add("hidden");
+  $("doneBox").classList.add("hidden");
+  if(!await checkEngine()){ alertBox("Connect your ClipForge engine first (top of page), or try the transcript demo there.", "err"); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  $("goBtn").disabled = true;
+  try{
+    let res;
+    if(pickedFile){
+      const fd = new FormData();
+      fd.append("file", pickedFile);
+      fd.append("options", JSON.stringify(options()));
+      const ai = aiPayload(); if(ai) fd.append("ai", JSON.stringify(ai));
+      res = await api("/api/jobs", {method:"POST", body:fd});
+    }else{
+      const url = $("url").value.trim();
+      if(!url) throw new Error("Paste a video link or choose a file first.");
+      res = await api("/api/jobs", {method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({url, options:options(), ai:aiPayload()})});
+    }
+    jobId = res.id; poll();
+  }catch(e){ alertBox(e.message, "err"); $("goBtn").disabled = false; }
+};
+
+function poll(){
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(async () => {
+    try{
+      const job = await api("/api/jobs/" + jobId);
+      progress(job.progress || 0, job.message || job.status);
+      if(job.status === "error"){
+        alertBox(job.message, "err");
+        $("goBtn").disabled = false; $("renderBtn").disabled = false; return;
+      }
+      if(job.status === "ready"){ showCandidates(job); $("goBtn").disabled = false; return; }
+      if(job.status === "done"){ showClips(job); $("renderBtn").disabled = false; return; }
+      poll();
+    }catch(e){ alertBox(e.message, "err"); $("goBtn").disabled = false; }
+  }, 1200);
+}
+
+function fmt(t){ const m = Math.floor(t/60), s = Math.floor(t%60);
+  return m + ":" + String(s).padStart(2,"0"); }
+
+function showCandidates(job){
+  $("candBox").classList.remove("hidden");
+  let note = job.ai_note || "";
+  if(job.ai_usage && job.ai_usage.prompt_tokens)
+    note += ` Tokens used: ${job.ai_usage.prompt_tokens} in / ${job.ai_usage.output_tokens || "?"} out.`;
+  $("candHint").textContent = note +
+    " Scores are a guide, not a guarantee. Caption confidence shown per clip; edit any text before rendering.";
+  $("candCards").innerHTML = job.candidates.map(c => `
+    <div class="card ${c.selected ? "sel" : ""}" data-id="${c.id}">
+      <div class="score">${c.score}<small>/100</small></div>
+      <div class="meta">${fmt(c.start)}–${fmt(c.end)} · ${c.duration}s ·
+        caption confidence ${Math.round((c.confidence||0)*100)}%</div>
+      <div class="breakdown">${Object.entries(c.breakdown||{})
+        .map(([k,v])=>`<span><em>${k}</em><b>${v}</b></span>`).join("")}</div>
+      <input type="text" class="cTitle" value="${(c.title||"").replace(/"/g,"&quot;")}">
+      <textarea class="cText">${c.text}</textarea>
+      <label class="pick"><input type="checkbox" class="cPick" ${c.selected?"checked":""}> Render this clip</label>
+    </div>`).join("");
+  document.querySelectorAll(".cPick").forEach(cb => cb.onchange = () =>
+    cb.closest(".card").classList.toggle("sel", cb.checked));
+  $("candBox").scrollIntoView({behavior:"smooth"});
+}
+
+$("renderBtn").onclick = async () => {
+  const picks = [...document.querySelectorAll("#candCards .card")]
+    .filter(card => card.querySelector(".cPick").checked)
+    .map(card => ({ id:card.dataset.id,
+      title:card.querySelector(".cTitle").value,
+      text:card.querySelector(".cText").value }));
+  if(!picks.length){ alertBox("Select at least one clip.", "err"); return; }
+  $("renderBtn").disabled = true; alertBox("");
+  try{
+    await api(`/api/jobs/${jobId}/render`, {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({picks, style:$("style").value,
+                           reframe:$("reframe").value})});
+    progress(0, "Rendering…"); poll();
+  }catch(e){ alertBox(e.message, "err"); $("renderBtn").disabled = false; }
+};
+
+function showClips(job){
+  $("doneBox").classList.remove("hidden");
+  $("clipCards").innerHTML = job.rendered.map(r => `
+    <div class="card">
+      <video controls preload="metadata" poster="${apiBase()}/api/jobs/${jobId}/clips/${r.thumb}"
+        src="${apiBase()}/api/jobs/${jobId}/clips/${r.file}"></video>
+      <div class="meta"><b>${r.title}</b> · ${r.duration}s · score ${r.score}</div>
+      <a class="dl" download href="${apiBase()}/api/jobs/${jobId}/clips/${r.file}">Download MP4</a>
+      <a class="dl" download href="${apiBase()}/api/jobs/${jobId}/clips/${r.srt}">.srt</a>
+    </div>`).join("");
+  $("zipLink").href = `${apiBase()}/api/jobs/${jobId}/zip`;
+  $("doneBox").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---- client-side demo scorer (same heuristic family as the engine) ---- */
+const HOOK = new Set("why how never always secret truth mistake stop listen imagine nobody everybody first biggest worst best free money warning".split(" "));
+const EMO = new Set("love hate fear afraid amazing incredible powerful pain joy angry beautiful hard believe faith dream proud hope strong heart soul".split(" "));
+const PAY = new Set("because therefore remember finally result means promise always never start finish now today responsibility story".split(" "));
+const STOP = new Set("the a an and or but of at by for with is are was were be have has do does will would can could i you he she it we they my your his its our their this that to in on as".split(" "));
+$("demoBtn").onclick = () => {
+  const text = $("demoText").value.trim();
+  if(text.length < 80){ $("demoOut").innerHTML =
+    "<p>Paste a longer transcript (a few paragraphs) to score moments.</p>"; return; }
+  const sents = text.match(/[^.!?]+[.!?]+/g) || [text];
+  const windows = [];
+  for(let i=0;i<sents.length;i++){
+    let cur = "";
+    for(let j=i;j<sents.length && cur.length<900;j++){
+      cur += sents[j];
+      const words = cur.toLowerCase().match(/[a-z0-9']+/g) || [];
+      if(words.length >= 45) windows.push({text:cur.trim(), words});
+    }
+  }
+  const scored = windows.map(w => {
+    const first = w.words.slice(0,8), last = w.words.slice(-10);
+    let hook = 30 + (w.text.slice(0,120).includes("?") ? 30 : 0)
+      + 12*first.filter(t=>HOOK.has(t)).length;
+    const value = Math.min(100, w.words.filter(t=>!STOP.has(t)).length / w.words.length * 150);
+    const emotion = Math.min(100, 25 + 18*w.words.filter(t=>EMO.has(t)).length);
+    const payoff = Math.min(100, 40 + 16*last.filter(t=>PAY.has(t)).length);
+    const score = Math.round(Math.min(100,hook)*.3 + value*.25 + emotion*.2 + payoff*.25);
+    return {score, text:w.text};
+  }).sort((a,b)=>b.score-a.score);
+  const picked = [];
+  for(const s of scored){
+    if(picked.some(p => p.text.includes(s.text.slice(0,60)) ||
+                         s.text.includes(p.text.slice(0,60)))) continue;
+    picked.push(s); if(picked.length>=5) break;
+  }
+  $("demoOut").innerHTML = picked.map(p => `
+    <div class="card"><div class="score">${p.score}<small>/100</small></div>
+    <p>${p.text.slice(0,420)}${p.text.length>420?"…":""}</p></div>`).join("")
+    || "<p>No strong moments found in that text.</p>";
+};
+</script>
+</body>
+</html>
